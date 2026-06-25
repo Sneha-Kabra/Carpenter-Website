@@ -1,5 +1,4 @@
-import React, { useState, useRef, useEffect, MouseEvent as ReactMouseEvent, TouchEvent as ReactTouchEvent } from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ArrowLeftRight } from 'lucide-react';
 
 interface BeforeAfterSliderProps {
@@ -12,86 +11,92 @@ interface BeforeAfterSliderProps {
 export function BeforeAfterSlider({
   beforeImage,
   afterImage,
-  beforeLabel = "BEFORE",
-  afterLabel = "AFTER"
+  beforeLabel = 'BEFORE',
+  afterLabel = 'AFTER',
 }: BeforeAfterSliderProps) {
   const [sliderPosition, setSliderPosition] = useState(50);
-  const [isDragging, setIsDragging] = useState(false);
+  const isDragging = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const handleMove = (clientX: number) => {
+  const handleMove = useCallback((clientX: number) => {
     if (!containerRef.current) return;
     const { left, width } = containerRef.current.getBoundingClientRect();
     const x = clientX - left;
     const position = Math.max(0, Math.min(100, (x / width) * 100));
     setSliderPosition(position);
-  };
-
-  const handleMouseMove = (e: MouseEvent | ReactMouseEvent) => {
-    if (!isDragging) return;
-    handleMove(e.clientX);
-  };
-
-  const handleTouchMove = (e: TouchEvent | ReactTouchEvent) => {
-    if (!isDragging) return;
-    handleMove(e.touches[0].clientX);
-  };
+  }, []);
 
   useEffect(() => {
-    const handleMouseUp = () => setIsDragging(false);
-    
-    if (isDragging) {
-      window.addEventListener('mousemove', handleMouseMove);
-      window.addEventListener('mouseup', handleMouseUp);
-      window.addEventListener('touchmove', handleTouchMove);
-      window.addEventListener('touchend', handleMouseUp);
-    }
-    
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-      window.removeEventListener('touchmove', handleTouchMove);
-      window.removeEventListener('touchend', handleMouseUp);
+    const onMouseMove = (e: MouseEvent) => {
+      if (!isDragging.current) return;
+      handleMove(e.clientX);
     };
-  }, [isDragging]);
+    const onTouchMove = (e: TouchEvent) => {
+      if (!isDragging.current) return;
+      handleMove(e.touches[0].clientX);
+    };
+    const onUp = () => { isDragging.current = false; };
+
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onUp);
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onUp);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onUp);
+    };
+  }, [handleMove]);
 
   return (
-    <div 
+    <div
       ref={containerRef}
-      className="relative w-full h-[60vh] md:h-[80vh] overflow-hidden cursor-ew-resize select-none touch-none group"
-      onMouseDown={(e) => { setIsDragging(true); handleMove(e.clientX); }}
-      onTouchStart={(e) => { setIsDragging(true); handleMove(e.touches[0].clientX); }}
+      data-testid="before-after-slider"
+      className="relative w-full overflow-hidden cursor-ew-resize select-none touch-none"
+      style={{ aspectRatio: '16/9' }}
+      onMouseDown={(e) => { isDragging.current = true; handleMove(e.clientX); }}
+      onTouchStart={(e) => { isDragging.current = true; handleMove(e.touches[0].clientX); }}
     >
-      {/* After Image (Background) */}
-      <div 
-        className="absolute inset-0 w-full h-full bg-cover bg-center"
-        style={{ backgroundImage: `url(${afterImage})` }}
+      {/* AFTER image — full width, base layer */}
+      <img
+        src={afterImage}
+        alt="After"
+        className="absolute inset-0 w-full h-full object-cover object-center"
+        draggable={false}
       />
-      <div className="absolute top-6 right-6 px-4 py-2 bg-primary text-primary-foreground font-sans text-sm tracking-widest uppercase z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-        {afterLabel}
+
+      {/* BEFORE image — same size, clipped to left of slider position */}
+      <img
+        src={beforeImage}
+        alt="Before"
+        className="absolute inset-0 w-full h-full object-cover object-center"
+        style={{ clipPath: `inset(0 ${100 - sliderPosition}% 0 0)` }}
+        draggable={false}
+      />
+
+      {/* Divider line */}
+      <div
+        className="absolute top-0 bottom-0 w-0.5 bg-white/90 z-20 pointer-events-none"
+        style={{ left: `${sliderPosition}%`, transform: 'translateX(-50%)' }}
+      />
+
+      {/* Circular handle */}
+      <div
+        className="absolute top-1/2 z-30 -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white shadow-xl flex items-center justify-center pointer-events-none"
+        style={{ left: `${sliderPosition}%` }}
+      >
+        <ArrowLeftRight className="w-5 h-5 text-stone-800" strokeWidth={1.8} />
       </div>
 
-      {/* Before Image (Clipped) */}
-      <div 
-        className="absolute inset-0 w-full h-full bg-cover bg-center border-r-2 border-accent"
-        style={{ 
-          backgroundImage: `url(${beforeImage})`,
-          clipPath: `polygon(0 0, ${sliderPosition}% 0, ${sliderPosition}% 100%, 0 100%)`
-        }}
-      />
-      <div className="absolute top-6 left-6 px-4 py-2 bg-primary/80 backdrop-blur-sm text-primary-foreground font-sans text-sm tracking-widest uppercase z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-           style={{ clipPath: `polygon(0 0, ${sliderPosition > 20 ? '100%' : '0'} 0, ${sliderPosition > 20 ? '100%' : '0'} 100%, 0 100%)` }}>
+      {/* BEFORE pill — top-left, always visible */}
+      <div className="absolute top-4 left-4 z-20 px-4 py-1.5 rounded-full bg-stone-900/75 backdrop-blur-sm text-white text-xs font-sans font-semibold tracking-widest uppercase pointer-events-none">
         {beforeLabel}
       </div>
 
-      {/* Slider Handle */}
-      <div 
-        className="absolute top-0 bottom-0 w-1 bg-accent/80 flex items-center justify-center transition-opacity"
-        style={{ left: `${sliderPosition}%`, transform: 'translateX(-50%)' }}
-      >
-        <div className="w-10 h-10 md:w-14 md:h-14 rounded-full bg-accent text-primary flex items-center justify-center shadow-lg shadow-black/20">
-          <ArrowLeftRight className="w-5 h-5 md:w-6 md:h-6" />
-        </div>
+      {/* AFTER pill — top-right, always visible */}
+      <div className="absolute top-4 right-4 z-20 px-4 py-1.5 rounded-full bg-white/80 backdrop-blur-sm text-stone-800 text-xs font-sans font-semibold tracking-widest uppercase pointer-events-none">
+        {afterLabel}
       </div>
     </div>
   );

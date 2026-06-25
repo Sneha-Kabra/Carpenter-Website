@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Carpenter Business Website"
+version = "1.0.0"
+id = "artifacts/carpenter-site"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21707
+
+[services.development]
+run = "pnpm --filter @workspace/carpenter-site run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/carpenter-site", "run", "build" ]
+publicDir = "artifacts/carpenter-site/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21707"
+BASE_PATH = "/"

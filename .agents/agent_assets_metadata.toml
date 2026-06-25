@@ -1,0 +1,26 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "Qp7SlMnIKQNT4iY2boBkt"
+uri = "file://artifacts/carpenter-site/public/images/living-before.png"
+type = "image"
+title = "Empty bare living room"
+
+[[generated]]
+id = "SUWYpWTxp7jTE3IJtxT2h"
+uri = "file://artifacts/carpenter-site/public/images/living-after.png"
+type = "image"
+title = "Furnished walnut living room"
+
+[[generated]]
+id = "XZt9yO0CiA2b2HEWex1ll"
+uri = "file://artifacts/carpenter-site/public/images/kitchen-before.png"
+type = "image"
+title = "Unfinished kitchen space"
+
+[[generated]]
+id = "ueK1bIpeh7UXGC9rtrx37"
+uri = "file://artifacts/carpenter-site/public/images/kitchen-after.png"
+type = "image"
+title = "Custom walnut kitchen"

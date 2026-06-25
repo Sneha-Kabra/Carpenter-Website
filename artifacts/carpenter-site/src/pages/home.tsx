@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import { Navbar } from '@/components/navbar';
 import { BeforeAfterSlider } from '@/components/before-after-slider';
@@ -21,7 +21,6 @@ const FadeIn = ({ children, delay = 0 }: { children: React.ReactNode, delay?: nu
 );
 
 export default function Home() {
-  const [activeRoom, setActiveRoom] = useState<'living' | 'kitchen'>('living');
 
   return (
     <div className="min-h-screen bg-background">
@@ -72,41 +71,44 @@ export default function Home() {
       <section id="transformations" className="py-24 md:py-32 bg-primary text-primary-foreground">
         <div className="container mx-auto px-6">
           <FadeIn>
-            <div className="text-center mb-12">
+            <div className="text-center mb-16">
               <h2 className="text-sm font-sans tracking-widest text-accent uppercase mb-4">The Centerpiece</h2>
-              <h3 className="text-4xl md:text-5xl font-serif mb-8">Before & After Transformations</h3>
-              <div className="flex justify-center gap-4">
-                <button 
-                  onClick={() => setActiveRoom('living')}
-                  className={`px-6 py-2 font-sans text-sm tracking-widest uppercase border ${activeRoom === 'living' ? 'bg-accent text-primary border-accent' : 'border-primary-foreground/30 hover:border-accent'}`}
-                >
-                  Living Area
-                </button>
-                <button 
-                  onClick={() => setActiveRoom('kitchen')}
-                  className={`px-6 py-2 font-sans text-sm tracking-widest uppercase border ${activeRoom === 'kitchen' ? 'bg-accent text-primary border-accent' : 'border-primary-foreground/30 hover:border-accent'}`}
-                >
-                  Kitchen
-                </button>
+              <h3 className="text-4xl md:text-5xl font-serif mb-4">Before & After Transformations</h3>
+              <p className="text-primary-foreground/60 font-sans text-base">Drag the handle left or right to reveal the transformation.</p>
+            </div>
+          </FadeIn>
+
+          <div className="max-w-6xl mx-auto flex flex-col gap-16">
+            <FadeIn delay={0.1}>
+              <div>
+                <div className="flex items-center gap-4 mb-4">
+                  <span className="w-8 h-px bg-accent"></span>
+                  <h4 className="font-sans text-sm tracking-widest uppercase text-accent">Living Area</h4>
+                </div>
+                <div className="border-4 border-primary-foreground/10 bg-black">
+                  <BeforeAfterSlider
+                    beforeImage="/images/living-before.png"
+                    afterImage="/images/living-after.png"
+                  />
+                </div>
               </div>
-            </div>
-          </FadeIn>
-          
-          <FadeIn delay={0.2}>
-            <div className="max-w-6xl mx-auto border-4 border-primary-foreground/10 bg-black">
-              {activeRoom === 'living' ? (
-                <BeforeAfterSlider 
-                  beforeImage="/images/living-before.png" 
-                  afterImage="/images/living-after.png" 
-                />
-              ) : (
-                <BeforeAfterSlider 
-                  beforeImage="/images/kitchen-before.png" 
-                  afterImage="/images/kitchen-after.png" 
-                />
-              )}
-            </div>
-          </FadeIn>
+            </FadeIn>
+
+            <FadeIn delay={0.2}>
+              <div>
+                <div className="flex items-center gap-4 mb-4">
+                  <span className="w-8 h-px bg-accent"></span>
+                  <h4 className="font-sans text-sm tracking-widest uppercase text-accent">Kitchen</h4>
+                </div>
+                <div className="border-4 border-primary-foreground/10 bg-black">
+                  <BeforeAfterSlider
+                    beforeImage="/images/kitchen-before.png"
+                    afterImage="/images/kitchen-after.png"
+                  />
+                </div>
+              </div>
+            </FadeIn>
+          </div>
         </div>
       </section>
 
